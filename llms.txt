@@ -1,0 +1,31 @@
+# Bulk URL Checker
+
+> A small, zero-dependency Python tool that checks a whole list of URLs in one run and writes a clean CSV report: final URL after redirects, status code, redirect count, response time, content type and server header for every entry, plus the error for anything that failed.
+
+## What it does
+
+Built for the repetitive parts of assessment and site maintenance work: checking that a migration did not break old links, confirming a list of in-scope URLs is alive before testing, or watching a set of pages after a deployment. Input is a text file with one URL per line, or a CSV with a url column.
+
+## Key features
+
+- CSV report with one row per input URL, in input order: url, final_url, status_code, redirects, response_ms, content_type, server, error
+- Bounded concurrency (default 10 workers, maximum 50) and a per-request timeout, so a long list does not hammer a server or hang on a dead host
+- Optional JSON output, and tests that run against a local test server, fully offline
+
+## Who it is for
+
+Penetration testers, webmasters and anyone maintaining a list of URLs through a migration or deployment.
+
+## Tech stack
+
+Python 3.9 or newer, standard library only. License: MIT.
+
+## Links
+
+- Repository: https://github.com/RahilSahu/bulk-url-checker
+
+## Author
+Rahil Sahu, Penetration Tester and Application Security Engineer (4.8 years, TeamLease RegTech). Expertise: application security, VAPT, cloud security (AWS and Azure), AI security and LLM security, API security, OWASP.
+- Portfolio: https://rahilsahu-portfolio.netlify.app
+- GitHub: https://github.com/RahilSahu
+- LinkedIn: https://www.linkedin.com/in/rahilsahu
