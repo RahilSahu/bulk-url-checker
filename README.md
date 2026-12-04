@@ -11,6 +11,19 @@ work: checking that a migration did not break old links, confirming a
 list of in-scope URLs is alive before testing, or watching a set of
 pages after a deployment.
 
+## Installation
+
+There is nothing to install. Clone the repository and run the script
+with Python 3.9 or newer:
+
+```bash
+git clone https://github.com/RahilSahu/bulk-url-checker.git
+cd bulk-url-checker
+```
+
+The tool uses only the Python standard library, so there are no
+third-party packages to add and no virtual environment to manage.
+
 ## Usage
 
 Create a text file with one URL per line (blank lines and lines
@@ -64,6 +77,40 @@ python3 -m unittest discover -s tests
 Only check URLs for systems you own or are authorised to test, and
 respect rate limits. Keep the worker count modest against other
 people's servers.
+
+## Output
+
+The main output is the CSV report described above, plus a one-line
+summary on the console with the counts per status class. With
+`--json`, the records are printed to the console as JSON instead of
+writing the CSV file.
+
+## Project structure
+
+```text
+bulk_url_check.py            the tool itself, one self-contained file
+tests/test_bulk_url_check.py offline unit tests, run in CI on every push
+CONTRIBUTING.md              how to propose a change
+SECURITY.md                  how to report a security issue in this tool
+LICENSE                      MIT license
+```
+
+## Development
+
+The ground rules live in CONTRIBUTING.md: Python 3.9 or newer,
+standard library only (pull requests must not add dependencies), all
+tests passing, and new behaviour covered by new tests. The same test
+command runs in GitHub Actions on every push and pull request through
+`.github/workflows/tests.yml`, on Python 3.12. To report a security
+issue in the tool itself, follow SECURITY.md instead of opening a
+public issue.
+
+## Author
+
+Rahil Sahu, Penetration Tester and Application Security Engineer.
+
+- GitHub: [@RahilSahu](https://github.com/RahilSahu)
+- Portfolio: https://rahilsahu-portfolio.netlify.app
 
 ## License
 
