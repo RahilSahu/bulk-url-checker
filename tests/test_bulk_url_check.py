@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from bulk_url_check import check_all, check_url, read_urls, write_csv
+from bulk_url_check import UrlResult, check_all, check_url, exit_code_for, read_urls, write_csv
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,6 +78,17 @@ class BulkUrlCheckTests(unittest.TestCase):
         self.assertEqual([row["status_code"] for row in rows], ["200", "200", "404"])
         self.assertEqual(rows[1]["redirects"], "1")
         self.assertEqual(rows[0]["url"], urls[0])
+
+    def test_exit_code_without_flag_is_always_zero(self):
+        results = [UrlResult(url="x", status_code=404), UrlResult(url="y", error="boom")]
+        self.assertEqual(exit_code_for(results, fail_on_error=False), 0)
+
+    def test_exit_code_with_flag_fails_on_4xx_5xx_and_errors(self):
+        self.assertEqual(exit_code_for([UrlResult(url="x", status_code=200)], True), 0)
+        self.assertEqual(exit_code_for([UrlResult(url="x", status_code=301)], True), 0)
+        self.assertEqual(exit_code_for([UrlResult(url="x", status_code=404)], True), 1)
+        self.assertEqual(exit_code_for([UrlResult(url="x", status_code=503)], True), 1)
+        self.assertEqual(exit_code_for([UrlResult(url="x", error="timeout")], True), 1)
 
     def test_read_urls_skips_blanks_and_comments(self):
         with tempfile.TemporaryDirectory() as tmp:

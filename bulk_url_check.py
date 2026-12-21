@@ -145,6 +145,21 @@ def summarise(results: list[UrlResult]) -> dict:
     return summary
 
 
+def exit_code_for(results: list[UrlResult], fail_on_error: bool) -> int:
+    """Return 1 when --fail-on-error is set and any check failed.
+
+    A check counts as failed when the request errored or the final
+    status is 4xx or 5xx, so the tool can gate a CI job or a deploy
+    script on a list of URLs staying healthy.
+    """
+    if not fail_on_error:
+        return 0
+    for r in results:
+        if r.error or r.status_code is None or r.status_code >= 400:
+            return 1
+    return 0
+
+
 def write_csv(results: list[UrlResult], path: str) -> None:
     with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(asdict(UrlResult(url="")).keys()))
@@ -160,6 +175,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workers", type=int, default=10, help="Concurrent checks, 1 to 50 (default 10)")
     parser.add_argument("--timeout", type=float, default=10.0, help="Per-request timeout in seconds")
     parser.add_argument("--json", action="store_true", help="Print records as JSON instead of writing the CSV")
+    parser.add_argument("--fail-on-error", action="store_true",
+                        help="Exit 1 if any URL errors or returns 4xx/5xx (for CI gates)")
     args = parser.parse_args(argv)
 
     try:
@@ -182,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Checked {summary['total']} URLs: "
           f"{summary['2xx']} 2xx, {summary['3xx']} 3xx (after redirects the final status is recorded), "
           f"{summary['4xx']} 4xx, {summary['5xx']} 5xx, {summary['error']} errors")
-    return 0
+    return exit_code_for(results, args.fail_on_error)
 
 
 if __name__ == "__main__":

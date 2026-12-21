@@ -42,6 +42,7 @@ Then run:
 python3 bulk_url_check.py urls.txt
 python3 bulk_url_check.py urls.csv --output results.csv --workers 20 --timeout 15
 python3 bulk_url_check.py urls.txt --json
+python3 bulk_url_check.py urls.txt --fail-on-error
 ```
 
 Example output:
@@ -54,6 +55,13 @@ Checked 3 URLs: 2 2xx, 0 3xx (after redirects the final status is recorded), 1 4
 The CSV report has one row per input URL, in input order, with the
 columns: url, final_url, status_code, redirects, response_ms,
 content_type, server, error.
+
+With `--fail-on-error` the tool exits with status 1 when any URL
+errors or returns a 4xx or 5xx status, and 0 otherwise, so it can
+gate a CI job or deploy script on a list of pages staying healthy:
+check the production URLs after a release and let the pipeline go
+red if one of them broke. Without the flag it always exits 0 after
+a completed run, which suits exploratory checks.
 
 Concurrency is bounded (default 10 workers, maximum 50) and each
 request has a timeout, so a long list does not hammer a server or
